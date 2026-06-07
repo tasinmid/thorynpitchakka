@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thoryn AI — Investor Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090a;
+    --surface: #0f1012;
+    --surface2: #161719;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0ede8;
+    --muted: #a8a49e;
+    --accent: #c8f060;
+    --accent2: #60f0c8;
+    --accent-dim: rgba(200,240,96,0.12);
+    --accent-glow: rgba(200,240,96,0.25);
+    --red: #f06060;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300; line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CURSOR */
+  .cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+    mix-blend-mode: exclusion;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1px solid rgba(200,240,96,0.5);
+    border-radius: 50%; pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 24px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(8,9,10,0.95), transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent-glow);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+  .nav-links {
+    display: flex; gap: 32px; list-style: none;
+    font-size: 13px; letter-spacing: 0.04em; color: var(--muted);
+  }
+  .nav-links a { color: inherit; text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    font-size: 13px; padding: 9px 22px;
+    border: 1px solid var(--accent);
+    color: var(--accent); background: transparent;
+    border-radius: 4px; cursor: none;
+    transition: background 0.2s, color 0.2s;
+    text-decoration: none; letter-spacing: 0.04em;
+  }
+  .nav-cta:hover { background: var(--accent); color: var(--bg); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: row;
+    align-items: center; justify-content: space-between;
+    padding: 140px 48px 80px;
+    position: relative; overflow: hidden;
+    gap: 64px;
+  }
+  .hero-left {
+    flex: 1.1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hero-right {
+    flex: 0.9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    animation: fadeUp 1s 0.3s ease both;
+  }
+  .hero-glow {
+    position: absolute; top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(200,240,96,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute; bottom: -100px; left: 30%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(96,240,200,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em;
+    color: var(--accent); border: 1px solid rgba(200,240,96,0.3);
+    padding: 6px 14px; border-radius: 100px;
+    margin-bottom: 36px;
+    background: var(--accent-dim);
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    animation: pulse 1.5s ease infinite;
+  }
+  .hero-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(48px, 6.5vw, 92px);
+    line-height: 0.95;
+    letter-spacing: -2px;
+    max-width: 900px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero-title em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 18px; color: var(--muted);
+    max-width: 520px; line-height: 1.7;
+    margin-top: 28px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-actions {
+    display: flex; gap: 16px; margin-top: 48px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    padding: 14px 32px;
+    background: var(--accent); color: var(--bg);
+    border: none; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    cursor: none; text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(200,240,96,0.3);
+  }
+  .btn-ghost {
+    padding: 14px 32px;
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 400;
+    cursor: none; text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+  /* Premium App Window Mockup */
+  .app-window {
+    width: 100%;
+    max-width: 520px;
+    background: #0f1012;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 40px rgba(200, 240, 96, 0.05);
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+  }
+  .window-header {
+    background: #161719;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .window-controls {
+    display: flex; gap: 6px;
+  }
+  .window-controls span {
+    width: 9px; height: 9px; border-radius: 50%;
+  }
+  .window-controls span:nth-child(1) { background: #ff5f56; }
+  .window-controls span:nth-child(2) { background: #ffbd2e; }
+  .window-controls span:nth-child(3) { background: #27c93f; }
+  
+  .window-title {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .window-status {
+    font-size: 10px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(200, 240, 96, 0.1);
+    padding: 3px 8px; border-radius: 100px;
+  }
+  .ping-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.5s infinite;
+  }
+  .window-body {
+    display: flex;
+    height: 300px;
+  }
+  .app-sidebar {
+    width: 140px;
+    background: #111214;
+    border-right: 1px solid rgba(255, 255, 255, 0.04);
+    padding: 16px 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .sidebar-item {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sidebar-item.active, .sidebar-item:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .app-content {
+    flex: 1;
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 16px;
+    background: #0f1012;
+    overflow-y: auto;
+  }
+  .chat-message {
+    display: flex; gap: 10px;
+    align-items: flex-start;
+  }
+  .chat-message.user {
+    flex-direction: row-reverse;
+  }
+  .chat-message .avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #252629;
+    font-size: 10px; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; color: var(--muted);
+  }
+  .chat-message .avatar.assistant-avatar {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--bg);
+  }
+  .chat-message .bubble {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .chat-message.user .bubble {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-top-right-radius: 0;
+  }
+  .chat-message.assistant .bubble {
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(240, 237, 232, 0.9);
+    border-top-left-radius: 0;
+  }
+  .chat-message.assistant .bubble ul {
+    margin-top: 6px;
+    padding-left: 14px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .hub-panel {
+    position: absolute;
+    bottom: -60px;
+    right: -30px;
+    width: 290px;
+    background: rgba(15, 16, 18, 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7);
+    z-index: 5;
+    animation: floatPanel 6s ease-in-out infinite;
+    transition: box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hub-panel:hover {
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8), 0 0 50px rgba(200, 240, 96, 0.35), 0 0 20px rgba(96, 240, 200, 0.2);
+    border-color: rgba(200, 240, 96, 0.5);
+  }
+  @media (max-width: 992px) {
+    .hub-panel {
+      position: relative;
+      bottom: auto;
+      right: auto;
+      margin-top: 24px;
+      width: 100%;
+      max-width: 520px;
+    }
+  }
+  .panel-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .panel-pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px; color: var(--accent);
+    background: var(--accent-dim);
+    padding: 3px 8px; border-radius: 100px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    font-weight: bold;
+  }
+  .panel-ping {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 10px var(--accent2);
+    animation: pulse 1.2s infinite;
+  }
+  .panel-metric {
+    display: flex; flex-direction: column; gap: 2px;
+    margin-bottom: 20px;
+  }
+  .panel-number {
+    font-family: 'Instrument Serif', serif;
+    font-size: 38px; color: var(--text);
+    font-style: italic; line-height: 1;
+  }
+  .panel-number .unit {
+    font-size: 14px; margin-left: 4px; color: var(--accent2); font-style: normal;
+  }
+  .panel-desc {
+    font-size: 11px; color: var(--muted);
+  }
+  .panel-list {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--text);
+  }
+  .panel-item .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .panel-item .dot.active {
+    background: var(--accent2);
+  }
+  .panel-item .dot.loading {
+    background: var(--accent);
+    animation: pulse 1s infinite alternate;
+  }
+  .panel-item .txt {
+    color: rgba(240, 237, 232, 0.85);
+  }
+
+  /* Animations */
+  @keyframes pulseCore {
+    0% { transform: scale(1); box-shadow: inset 0 0 20px rgba(255,255,255,0.4), 0 0 40px var(--accent-glow); }
+    100% { transform: scale(1.08); box-shadow: inset 0 0 30px rgba(255,255,255,0.6), 0 0 70px rgba(200, 240, 96, 0.4); }
+  }
+  @keyframes pulseGlow {
+    0% { opacity: 0.12; transform: scale(1); }
+    100% { opacity: 0.22; transform: scale(1.15); }
+  }
+  @keyframes rotateRing {
+    0% { transform: translate(-50%, -50%) rotateX(65deg) rotateY(-15deg) rotateZ(0deg); }
+    100% { transform: translate(-50%, -50%) rotateX(65deg) rotateY(-15deg) rotateZ(360deg); }
+  }
+  @keyframes rotateRingReverse {
+    0% { transform: translate(-50%, -50%) rotateX(65deg) rotateY(-15deg) rotateZ(360deg); }
+    100% { transform: translate(-50%, -50%) rotateX(65deg) rotateY(-15deg) rotateZ(0deg); }
+  }
+  @keyframes floatPanel {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  @media (max-width: 992px) {
+    .hero {
+      flex-direction: column;
+      gap: 48px;
+      padding-top: 120px;
+      align-items: flex-start;
+    }
+    .hero-left {
+      width: 100%;
+    }
+    .hero-right {
+      width: 100%;
+      justify-content: flex-start;
+    }
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    max-width: 900px;
+    margin-top: 72px; padding-top: 40px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-item {
+    border-right: 1px solid var(--border);
+    padding-right: 16px;
+  }
+  .stat-item:last-child {
+    border-right: none;
+  }
+  .stat-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 46px; letter-spacing: -1px;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .stat-label {
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  /* TICKER */
+  .ticker-wrap {
+    overflow: hidden; background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .ticker {
+    display: flex; gap: 0;
+    animation: ticker 25s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 0.08em;
+    color: var(--muted); padding: 0 40px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .ticker-item span { color: var(--accent); }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SECTION BASE */
+  section { position: relative; z-index: 2; }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px; letter-spacing: 0.2em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-subtitle {
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px;
+    color: var(--accent);
+    text-transform: uppercase;
+    background: var(--accent-dim);
+    padding: 6px 12px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    display: inline-block;
+  }
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.05; letter-spacing: -1px;
+  }
+  .section-title em { font-style: italic; color: var(--muted); }
+
+  /* PROBLEM */
+  .problem-section {
+    padding: 120px 48px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .problem-apps {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .app-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+    font-size: 13px; color: var(--muted);
+    text-align: center;
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+  }
+  .app-pill:hover { border-color: rgba(240,96,96,0.4); color: var(--red); }
+  .app-pill .app-icon { font-size: 22px; display: block; margin-bottom: 6px; }
+  .app-pill .app-price {
+    position: absolute; top: 8px; right: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; color: var(--red);
+    background: rgba(240,96,96,0.1);
+    padding: 2px 6px; border-radius: 3px;
+  }
+  .problem-arrow {
+    grid-column: 1 / -1; text-align: center;
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px; color: var(--muted);
+    margin: 4px 0; font-style: italic;
+  }
+  .thoryn-pill {
+    grid-column: 1 / -1;
+    background: var(--accent-dim);
+    border: 1px solid rgba(200,240,96,0.3);
+    border-radius: 8px; padding: 20px;
+    text-align: center;
+    font-size: 15px; color: var(--accent);
+    font-weight: 500; letter-spacing: 0.02em;
+  }
+  .total-cost {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: var(--red);
+    text-decoration: line-through; margin-right: 8px;
+  }
+
+  /* PRODUCT FEATURES */
+  .features-section {
+    padding: 120px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .features-header { margin-bottom: 64px; max-width: 600px; }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .feature-card {
+    background: var(--surface);
+    padding: 40px 36px;
+    transition: background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .feature-card:hover { background: var(--surface2); }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-icon {
+    font-size: 28px; margin-bottom: 20px;
+    display: block;
+  }
+  .feature-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px; margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+  .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* ADDON STRIP */
+  .addons-section {
+    padding: 100px 48px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .addons-header { margin-bottom: 48px; }
+  .addons-track {
+    display: flex; gap: 12px;
+    animation: scroll 30s linear infinite;
+    width: max-content;
+  }
+  .addons-track:hover { animation-play-state: paused; }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .addon-chip {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 10px 20px;
+    font-size: 13px; color: var(--muted);
+    white-space: nowrap;
+    transition: all 0.3s; cursor: none;
+    flex-shrink: 0;
+  }
+  .addon-chip:hover {
+    border-color: rgba(200,240,96,0.3);
+    color: var(--accent); background: var(--accent-dim);
+  }
+
+  /* MARKET */
+  .market-section {
+    padding: 120px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .market-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 64px;
+  }
+  .market-header-right {
+    font-size: 13px; color: var(--muted);
+    text-align: right; line-height: 1.7; max-width: 280px;
+  }
+  .market-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .market-card {
+    background: var(--surface);
+    padding: 40px 36px;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .market-card:hover { background: var(--surface2); }
+  .market-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .market-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.18em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .market-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 56px; letter-spacing: -2px;
+    color: var(--accent); line-height: 1;
+  }
+  .market-growth {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: var(--accent2);
+    margin-top: 6px; letter-spacing: 0.06em;
+  }
+  .market-sub { font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+
+  /* WHY NOW */
+  .why-now-block {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    margin-top: 24px;
+  }
+  .why-now-left {
+    background: var(--accent-dim);
+    border-right: 1px solid rgba(200,240,96,0.15);
+    padding: 32px 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .why-now-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px; letter-spacing: -0.8px;
+    line-height: 1.1; margin-bottom: 16px;
+  }
+  .why-now-title em { font-style: italic; color: var(--accent); }
+  .why-now-desc {
+    font-size: 18px; color: var(--muted);
+    line-height: 1.5; max-width: 420px;
+  }
+  .why-now-quote {
+    margin-top: 36px;
+    padding: 20px 24px;
+    border-left: 2px solid var(--accent);
+    font-family: 'Instrument Serif', serif;
+    font-size: 32px; font-style: italic;
+    color: var(--text); line-height: 1.5;
+  }
+  .why-now-right {
+    background: var(--surface);
+    padding: 0;
+  }
+  .trend-item {
+    display: grid; grid-template-columns: 48px 1fr;
+    gap: 20px; align-items: start;
+    padding: 28px 36px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  .trend-item:last-child { border-bottom: none; }
+  .trend-item:hover { background: var(--surface2); }
+  .trend-icon {
+    width: 44px; height: 44px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .trend-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.16em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .trend-title {
+    font-size: 15px; color: var(--text);
+    font-weight: 500; margin-bottom: 6px;
+    letter-spacing: -0.2px;
+  }
+  .trend-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+  /* COMPETITIVE TABLE */
+  .compare-section {
+    padding: 120px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table {
+    margin-top: 64px;
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--surface2); }
+  thead th {
+    padding: 20px 24px; text-align: left;
+    font-size: 12px; letter-spacing: 0.08em;
+    color: var(--muted); text-transform: uppercase;
+    font-weight: 400; border-bottom: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+  }
+  thead th:first-child { width: 30%; }
+  thead th.hl {
+    background: var(--accent-dim);
+    color: var(--accent); border-left: 1px solid rgba(200,240,96,0.2);
+    border-right: 1px solid rgba(200,240,96,0.2);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.2s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface); }
+  tbody td {
+    padding: 18px 24px; font-size: 14px; color: var(--muted);
+  }
+  tbody td:first-child { color: var(--text); font-size: 13px; }
+  tbody td.hl {
+    background: rgba(200,240,96,0.04);
+    border-left: 1px solid rgba(200,240,96,0.1);
+    border-right: 1px solid rgba(200,240,96,0.1);
+    color: var(--text);
+  }
+  .check { color: var(--accent); font-size: 16px; }
+  .cross { color: var(--red); font-size: 16px; }
+  .partial { color: #f0c060; font-size: 14px; }
+
+  /* REVENUE MODEL */
+  .revenue-section {
+    padding: 120px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .revenue-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 48px; margin-top: 64px; align-items: start;
+  }
+  .plan-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 40px;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .plan-card:hover { transform: translateY(-4px); }
+  .plan-card.featured {
+    border-color: rgba(200,240,96,0.4);
+    background: var(--accent-dim);
+  }
+  .plan-badge {
+    position: absolute; top: 20px; right: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.1em;
+    background: var(--accent); color: var(--bg);
+    padding: 4px 10px; border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .plan-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px; margin-bottom: 8px;
+  }
+  .plan-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 36px; color: var(--accent);
+    letter-spacing: -1px;
+  }
+  .plan-period { font-size: 13px; color: var(--muted); }
+  .plan-features {
+    list-style: none; margin-top: 28px;
+  }
+  .plan-features li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px; color: var(--muted);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .plan-features li::before { content: '→'; color: var(--accent); font-size: 12px; }
+  .plan-features li:last-child { border-bottom: none; }
+  .revenue-note {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 40px;
+  }
+  .revenue-note-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px; margin-bottom: 20px;
+  }
+  .revenue-metric {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .revenue-metric:last-child { border-bottom: none; }
+  .revenue-metric .val {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px; color: var(--accent);
+  }
+
+  /* TRACTION */
+  .traction-section {
+    padding: 120px 48px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .traction-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    margin-top: 64px;
+  }
+  .traction-card {
+    background: var(--surface);
+    padding: 52px 40px; text-align: center;
+  }
+  .traction-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 64px; letter-spacing: -2px;
+    color: var(--accent); display: block;
+  }
+  .traction-label {
+    font-size: 13px; color: var(--muted);
+    margin-top: 8px; line-height: 1.5;
+  }
+
+  /* ROADMAP */
+  .roadmap-section {
+    padding: 120px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .roadmap-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 72px;
+  }
+  .roadmap-header-right {
+    font-size: 13px; color: var(--muted);
+    text-align: right; line-height: 1.6; max-width: 260px;
+  }
+  .roadmap-track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  .roadmap-track::before {
+    content: '';
+    position: absolute;
+    top: 20px; left: 6px; right: 32px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0%, rgba(200,240,96,0.2) 25%, var(--border) 50%, var(--border) 100%);
+    z-index: 0;
+  }
+  .roadmap-item {
+    position: relative;
+    padding: 0 32px 0 0;
+    padding-top: 52px;
+  }
+  .roadmap-item::before {
+    content: '';
+    position: absolute; top: 14px; left: 0;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    z-index: 1;
+    transition: all 0.3s;
+  }
+  .roadmap-item:hover::before { border-color: var(--muted); }
+  .roadmap-item.active::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+  .roadmap-item::after {
+    content: '';
+    position: absolute; top: 26px; left: 5px;
+    width: 1px; height: 20px;
+    background: var(--border);
+  }
+  .roadmap-item.active::after { background: rgba(200,240,96,0.3); }
+  .roadmap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px 28px 32px;
+    transition: border-color 0.3s, transform 0.3s;
+    height: 100%;
+  }
+  .roadmap-item:hover .roadmap-card {
+    border-color: rgba(255,255,255,0.12);
+    transform: translateY(-3px);
+  }
+  .roadmap-item.active .roadmap-card {
+    border-color: rgba(200,240,96,0.25);
+    background: var(--accent-dim);
+  }
+  .roadmap-q {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.18em;
+    text-transform: uppercase; margin-bottom: 14px;
+  }
+  .roadmap-item.active .roadmap-q { color: var(--accent); }
+  .roadmap-item:not(.active) .roadmap-q { color: var(--muted); }
+  .roadmap-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px; margin-bottom: 12px;
+    line-height: 1.2; letter-spacing: -0.2px;
+  }
+  .roadmap-desc { font-size: 13px; color: var(--muted); line-height: 1.75; }
+  .roadmap-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px; border-radius: 100px;
+  }
+  .roadmap-status.now { background: var(--accent); color: var(--bg); }
+  .roadmap-status.soon {
+    background: var(--surface2); color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .roadmap-status::before {
+    content: ''; width: 5px; height: 5px;
+    border-radius: 50%; background: currentColor;
+  }
+
+  /* FOUNDER */
+  .founder-section {
+    padding: 120px 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .founder-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 64px;
+  }
+  .founder-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+  }
+  .founder-left {
+    background: var(--accent-dim);
+    padding: 52px 44px;
+    display: flex; flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: space-between;
+    border-right: 1px solid rgba(200,240,96,0.15);
+  }
+  .founder-avatar {
+    width: 180px; height: 180px; border-radius: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Instrument Serif', serif;
+    font-size: 72px; color: var(--bg);
+    font-style: italic; flex-shrink: 0;
+    position: relative; margin: 0 auto 28px auto;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(200, 240, 96, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .founder-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .founder-avatar::after {
+    content: '';
+    position: absolute; inset: -4px;
+    border-radius: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    z-index: -1; opacity: 0.25;
+    filter: blur(12px);
+  }
+  .founder-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 38px; letter-spacing: -1px;
+    line-height: 1.05; margin-bottom: 8px;
+    white-space: nowrap;
+  }
+  .founder-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; color: var(--accent);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .founder-location {
+    font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: auto; padding-top: 32px;
+    border-top: 1px solid rgba(200,240,96,0.15);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.06em;
+    width: 100%;
+  }
+  .founder-location::before { content: '📍'; font-size: 11px; }
+  .founder-right {
+    background: var(--surface);
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  .founder-stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .founder-stat {
+    padding: 32px 36px;
+    border-right: 1px solid var(--border);
+  }
+  .founder-stat:last-child { border-right: none; }
+  .founder-stat-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px; letter-spacing: -1px;
+    color: var(--accent); line-height: 1;
+    margin-bottom: 6px;
+  }
+  .founder-stat-label {
+    font-size: 12px; color: var(--muted);
+    line-height: 1.5;
+  }
+  .founder-bio-block {
+    padding: 40px 44px 44px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .founder-bio {
+    font-size: 15px; color: var(--muted);
+    line-height: 1.85; max-width: 580px;
+  }
+  .founder-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 28px;
+  }
+  .founder-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em;
+    color: var(--muted); text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 100px;
+    transition: all 0.2s;
+  }
+  .founder-tag:hover { border-color: var(--accent); color: var(--accent); }
+  .founder-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 28px; font-size: 13px;
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid rgba(200,240,96,0.3);
+    padding-bottom: 2px; transition: border-color 0.2s;
+    align-self: flex-start;
+  }
+  .founder-link:hover { border-color: var(--accent); }
+
+  /* THE ASK */
+  .ask-section {
+    padding: 120px 48px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .ask-amount {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(64px, 12vw, 120px);
+    letter-spacing: -4px; line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 32px 0;
+  }
+  .ask-breakdown {
+    display: grid; grid-template-columns: repeat(2, auto);
+    gap: 0 64px; justify-content: center;
+    margin-top: 48px;
+    text-align: left;
+  }
+  .ask-row {
+    display: contents;
+  }
+  .ask-row > * {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .ask-row .ask-item { color: var(--muted); }
+  .ask-row .ask-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px; color: var(--accent); text-align: right;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 64px 48px 48px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-top: 1px solid var(--border);
+  }
+  .footer-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px; letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text);
+  }
+  .footer-tag {
+    font-size: 13px; color: var(--muted); margin-top: 4px;
+    font-style: italic;
+  }
+  .footer-right { text-align: right; }
+  .footer-contact {
+    font-size: 13px; color: var(--muted);
+  }
+  .footer-contact a {
+    color: var(--accent); text-decoration: none;
+  }
+  .footer-note {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    margin-top: 12px; letter-spacing: 0.06em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1; transform: translateY(0);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span class="logo-dot"></span>
+    Thoryn
+  </div>
+  <ul class="nav-links">
+    <li><a href="#product">Product</a></li>
+    <li><a href="#market">Market</a></li>
+    <li><a href="#revenue">Revenue</a></li>
+    <li><a href="#traction">Traction</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#ask">The Ask</a></li>
+  </ul>
+  <a href="https://portfolio.tasinmid.com" target="_blank" class="nav-cta">View Portfolio →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  
+  <div class="hero-left">
+    <div class="hero-badge">SEED ROUND · JUNE 2026</div>
+    <h1 class="hero-title">The last AI<br><em>subscription</em><br>you will ever need.</h1>
+    <p class="hero-sub">Thoryn is a private, dedicated AI operating system with permanent memory, 30+ addons, and native WhatsApp/Telegram integration — for everyone.</p>
+    <div class="hero-actions">
+      <a href="#ask" class="btn-primary">View the Ask</a>
+      <a href="#product" class="btn-ghost">Explore Product</a>
+    </div>
+    
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">60+</div>
+        <div class="stat-label">Pre-registered users</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">30+</div>
+        <div class="stat-label">Addons at launch</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">€200K</div>
+        <div class="stat-label">Seed raise</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">Global</div>
+        <div class="stat-label">Target market</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="app-window">
+      <!-- Window header (Mac style dots) -->
+      <div class="window-header">
+        <div class="window-controls">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="window-title">Thoryn OS — Active Node</div>
+        <div class="window-status">
+          <span class="ping-dot"></span>Online
+        </div>
+      </div>
+      <!-- Window body split into side bar and main content -->
+      <div class="window-body">
+        <!-- Sidebar -->
+        <div class="app-sidebar">
+          <div class="sidebar-item active">💬 Chat Gate</div>
+          <div class="sidebar-item">🧠 Memory Node</div>
+          <div class="sidebar-item">🔌 Addon Store</div>
+          <div class="sidebar-item">⚙️ Settings</div>
+        </div>
+        <!-- Main Chat Area -->
+        <div class="app-content">
+          <div class="chat-message user">
+            <span class="avatar">U</span>
+            <div class="bubble">Check my calendar and prepare my morning briefing node.</div>
+          </div>
+          <div class="chat-message assistant">
+            <span class="avatar assistant-avatar">T</span>
+            <div class="bubble">
+              <strong>Morning Briefing Ready:</strong>
+              <ul>
+                <li>⚡ 3 priority emails summarized.</li>
+                <li>📅 10:00 AM investor sync scheduled.</li>
+                <li>💰 Daily spending logged to sheets.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Floating Glassmorphism Panel on top -->
+    <div class="hub-panel">
+      <div class="panel-header">
+        <div class="panel-pill">active node</div>
+        <div class="panel-ping"></div>
+      </div>
+      <div class="panel-metric">
+        <span class="panel-number">10.4<span class="unit">GB</span></span>
+        <span class="panel-desc">Encrypted Context Loaded</span>
+      </div>
+      <div class="panel-list">
+        <div class="panel-item">
+          <span class="dot active"></span>
+          <span class="txt">WhatsApp Gateway Connected</span>
+        </div>
+        <div class="panel-item">
+          <span class="dot active"></span>
+          <span class="txt">Telegram Sandbox Enabled</span>
+        </div>
+        <div class="panel-item">
+          <span class="dot loading"></span>
+          <span class="txt">Context Synced: 0.12s ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ticker-item"><span>◆</span> Permanent Memory</div>
+    <div class="ticker-item"><span>◆</span> Dedicated Private Node</div>
+    <div class="ticker-item"><span>◆</span> WhatsApp &amp; Telegram Native</div>
+    <div class="ticker-item"><span>◆</span> PDF · Slides · Mindmaps</div>
+    <div class="ticker-item"><span>◆</span> 30+ One-Click Addons</div>
+    <div class="ticker-item"><span>◆</span> Automated Daily Schedules</div>
+    <div class="ticker-item"><span>◆</span> Zero Setup · No Code · No Docker</div>
+    <div class="ticker-item"><span>◆</span> AI Operating System</div>
+    <div class="ticker-item"><span>◆</span> Permanent Memory</div>
+    <div class="ticker-item"><span>◆</span> Dedicated Private Node</div>
+    <div class="ticker-item"><span>◆</span> WhatsApp &amp; Telegram Native</div>
+    <div class="ticker-item"><span>◆</span> PDF · Slides · Mindmaps</div>
+    <div class="ticker-item"><span>◆</span> 30+ One-Click Addons</div>
+    <div class="ticker-item"><span>◆</span> Automated Daily Schedules</div>
+    <div class="ticker-item"><span>◆</span> Zero Setup · No Code · No Docker</div>
+    <div class="ticker-item"><span>◆</span> AI Operating System</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem-section reveal">
+  <div>
+    <p class="section-label">The Problem</p>
+    <h2 class="section-title">Five apps.<br><em>Zero memory.</em><br>Endless repetition.</h2>
+    <p style="font-size:15px;color:var(--muted);margin-top:24px;line-height:1.8;max-width:440px;">
+      The average person pays for 5–6 disconnected AI and productivity tools. They never talk to each other. Every session starts from scratch. You're paying more to do more manual work.
+      <br><br>
+      Thoryn replaces all of them — with one AI that truly knows you.
+    </p>
+  </div>
+  <div>
+    <div class="problem-apps">
+      <div class="app-pill"><span class="app-icon">💬</span>ChatGPT<div class="app-price">$20/mo</div></div>
+      <div class="app-pill"><span class="app-icon">📅</span>Notion<div class="app-price">$16/mo</div></div>
+      <div class="app-pill"><span class="app-icon">📊</span>Canva Pro<div class="app-price">$13/mo</div></div>
+      <div class="app-pill"><span class="app-icon">📧</span>Superhuman<div class="app-price">$30/mo</div></div>
+      <div class="app-pill"><span class="app-icon">🏃</span>MyFitnessPal<div class="app-price">$19/mo</div></div>
+      <div class="app-pill"><span class="app-icon">💰</span>YNAB<div class="app-price">$15/mo</div></div>
+      <div class="problem-arrow">↓ replace all of these with ↓</div>
+      <div class="thoryn-pill"><span class="total-cost">$113/mo avg</span> One Thoryn subscription — everything included</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT FEATURES -->
+<section id="product" class="features-section reveal">
+  <div class="features-header">
+    <p class="section-label">Core Product</p>
+    <h2 class="section-title">An AI that<br><em>actually knows you.</em></h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🧠</span>
+      <div class="feature-name">Permanent Memory</div>
+      <p class="feature-desc">Thoryn remembers your writing style, dietary preferences, financial goals, and project history — forever. Stored in a hosted vector database. Never resets.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔌</span>
+      <div class="feature-name">Addon Ecosystem</div>
+      <p class="feature-desc">30+ one-click modules — Finance Tracker, Gym Dashboard, Travel Planner, Study Assistant and more. Every addon shares one AI brain and grows smarter together.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📲</span>
+      <div class="feature-name">WhatsApp & Telegram</div>
+      <p class="feature-desc">Chat with your personal AI directly in WhatsApp or Telegram. Receive morning briefings, document links, schedule alerts, and reminders — no new app to install.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📄</span>
+      <div class="feature-name">File Generation</div>
+      <p class="feature-desc">Generate print-ready PDFs, PowerPoint decks, and visual mindmaps directly from chat. No copy-pasting into Google Docs or Canva.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">⚡</span>
+      <div class="feature-name">Automated Schedules</div>
+      <p class="feature-desc">Set recurring AI jobs: morning news briefing at 7am, meal prep reminder at noon, daily spend summary at 9pm. Set once, runs forever.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔒</span>
+      <div class="feature-name">100% Private Node</div>
+      <p class="feature-desc">Every user gets a dedicated, encrypted node. Data is never used to train public AI models — a direct privacy advantage over ChatGPT and Claude.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ADDONS STRIP -->
+<section class="addons-section reveal">
+  <div class="addons-header">
+    <p class="section-label">The Addon Store</p>
+    <h2 class="section-title" style="max-width:600px;">30+ modules.<br><em>One shared brain.</em></h2>
+    <p style="font-size:14px;color:var(--muted);margin-top:16px;">Install 5, install 20 — they all talk to each other. New addons ship monthly.</p>
+  </div>
+  <div style="overflow:hidden;">
+    <div class="addons-track" id="addonsTrack">
+      <div class="addon-chip">📅 Productivity Checklist</div>
+      <div class="addon-chip">💰 Finance Tracker</div>
+      <div class="addon-chip">🏃 Health & Gym Dashboard</div>
+      <div class="addon-chip">🗺️ Travel Planner</div>
+      <div class="addon-chip">📚 Study Assistant</div>
+      <div class="addon-chip">🛒 Smart Grocery List</div>
+      <div class="addon-chip">🍳 Meal Prep Coach</div>
+      <div class="addon-chip">🧘 Mindfulness Journal</div>
+      <div class="addon-chip">💌 Email Summarizer</div>
+      <div class="addon-chip">📊 Weekly Report Builder</div>
+      <div class="addon-chip">🌱 Habit Tracker</div>
+      <div class="addon-chip">🎯 Goal Setter</div>
+      <div class="addon-chip">🗓️ Meeting Scheduler</div>
+      <div class="addon-chip">🔔 Smart Reminders</div>
+      <div class="addon-chip">🏠 Home Assistant</div>
+      <div class="addon-chip">📈 Investment Watcher</div>
+      <div class="addon-chip">✍️ Writing Coach</div>
+      <div class="addon-chip">🌍 Language Tutor</div>
+      <div class="addon-chip">👶 Parenting Journal</div>
+      <div class="addon-chip">🐾 Pet Care Tracker</div>
+      <!-- duplicate for seamless loop -->
+      <div class="addon-chip">📅 Productivity Checklist</div>
+      <div class="addon-chip">💰 Finance Tracker</div>
+      <div class="addon-chip">🏃 Health & Gym Dashboard</div>
+      <div class="addon-chip">🗺️ Travel Planner</div>
+      <div class="addon-chip">📚 Study Assistant</div>
+      <div class="addon-chip">🛒 Smart Grocery List</div>
+      <div class="addon-chip">🍳 Meal Prep Coach</div>
+      <div class="addon-chip">🧘 Mindfulness Journal</div>
+      <div class="addon-chip">💌 Email Summarizer</div>
+      <div class="addon-chip">📊 Weekly Report Builder</div>
+      <div class="addon-chip">🌱 Habit Tracker</div>
+      <div class="addon-chip">🎯 Goal Setter</div>
+      <div class="addon-chip">🗓️ Meeting Scheduler</div>
+      <div class="addon-chip">🔔 Smart Reminders</div>
+      <div class="addon-chip">🏠 Home Assistant</div>
+      <div class="addon-chip">📈 Investment Watcher</div>
+      <div class="addon-chip">✍️ Writing Coach</div>
+      <div class="addon-chip">🌍 Language Tutor</div>
+      <div class="addon-chip">👶 Parenting Journal</div>
+      <div class="addon-chip">🐾 Pet Care Tracker</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section id="market" class="market-section reveal">
+  <div class="market-header">
+    <div>
+      <p class="section-label">Market Opportunity</p>
+      <h2 class="section-title">Massive market.<br><em>Underserved users.</em></h2>
+    </div>
+    <div class="market-header-right">
+      The consumer AI market is growing at 35%+ CAGR — and the personalised, private segment is the fastest-moving layer within it.
+    </div>
+  </div>
+
+  <!-- TAM / SAM / SOM -->
+  <div class="market-grid">
+    <div class="market-card">
+      <div class="market-label">TAM — Total Addressable Market</div>
+      <div class="market-num">$407B</div>
+      <div class="market-growth">↑ 35.6% CAGR through 2030</div>
+      <div class="market-sub">Global AI software market projected by 2027. Covers all AI-powered consumer and enterprise productivity tools worldwide.</div>
+    </div>
+    <div class="market-card">
+      <div class="market-label">SAM — Serviceable Addressable Market</div>
+      <div class="market-num">$48B</div>
+      <div class="market-growth">↑ 41% CAGR · fastest-growing layer</div>
+      <div class="market-sub">AI personal assistant and consumer productivity SaaS. Non-technical users seeking managed, private, all-in-one AI solutions.</div>
+    </div>
+    <div class="market-card">
+      <div class="market-label">SOM — Serviceable Obtainable Market</div>
+      <div class="market-num">$1.2B</div>
+      <div class="market-growth">10M+ reachable users · 3-year horizon</div>
+      <div class="market-sub">Privacy-first, personalised AI early adopters globally. Willing to pay a premium for a dedicated node that truly knows them.</div>
+    </div>
+  </div>
+
+  <!-- WHY NOW -->
+  <div class="why-now-block">
+    <div class="why-now-left">
+      <div>
+        <p class="section-label" style="margin-bottom:12px;">Why Now?</p>
+        <div class="why-now-title">The window is<br><em>open right now.</em></div>
+        <p class="why-now-desc">
+          Five converging forces are creating a once-in-a-decade opportunity for a consumer-friendly, privacy-first AI OS. ChatGPT crossed 200M users in 2025 — mainstream adoption is no longer a question. The question is who owns the personalised layer.
+        </p>
+        <div class="why-now-quote">
+          "We are at the iPhone moment of AI. The platform that owns persistent user context will become the operating system of personal life."
+        </div>
+      </div>
+    </div>
+    <div class="why-now-right">
+      <div class="trend-item">
+        <div class="trend-icon">🌊</div>
+        <div>
+          <div class="trend-label">Trend 01</div>
+          <div class="trend-title">AI crossed the mainstream threshold</div>
+          <p class="trend-desc">ChatGPT hit 200M weekly active users in 2025. Consumers are no longer asking "what is AI?" — they're asking "which AI is mine?" The demand for personalised AI is now mainstream, not niche.</p>
+        </div>
+      </div>
+      <div class="trend-item">
+        <div class="trend-icon">🔒</div>
+        <div>
+          <div class="trend-label">Trend 02</div>
+          <div class="trend-title">Privacy backlash against big AI is accelerating</div>
+          <p class="trend-desc">OpenAI, Google, and Meta using user data for training has triggered a measurable shift in user trust. Dedicated, private nodes are moving from a niche preference to a mainstream demand.</p>
+        </div>
+      </div>
+      <div class="trend-item">
+        <div class="trend-icon">📱</div>
+        <div>
+          <div class="trend-label">Trend 03</div>
+          <div class="trend-title">WhatsApp is the world's default interface</div>
+          <p class="trend-desc">2.5B+ active users globally. In emerging markets — South Asia, MENA, Africa — WhatsApp is the internet. Thoryn's native WhatsApp gateway makes AI accessible without app downloads or onboarding friction.</p>
+        </div>
+      </div>
+      <div class="trend-item">
+        <div class="trend-icon">💸</div>
+        <div>
+          <div class="trend-label">Trend 04</div>
+          <div class="trend-title">Subscription fatigue is peaking</div>
+          <p class="trend-desc">The average knowledge worker pays $130+/mo across disconnected productivity tools. Consolidation fatigue is real — users are actively seeking fewer, smarter subscriptions that do more.</p>
+        </div>
+      </div>
+      <div class="trend-item">
+        <div class="trend-icon">⚡</div>
+        <div>
+          <div class="trend-label">Trend 05</div>
+          <div class="trend-title">Inference costs collapsed — margins are now viable</div>
+          <p class="trend-desc">LLM inference costs dropped 90%+ in 18 months. It is now economically viable to run dedicated, private AI nodes at consumer price points. This window didn't exist 18 months ago.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITIVE -->
+<section class="compare-section reveal">
+  <p class="section-label">Competitive Landscape</p>
+  <h2 class="section-title">Why Thoryn<br><em>wins.</em></h2>
+  <div class="compare-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="hl">Thoryn</th>
+          <th>ChatGPT / Claude</th>
+          <th>OpenClaw / Hermes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Permanent Memory</td>
+          <td class="hl"><span class="check">✓</span> Hosted vector DB</td>
+          <td><span class="partial">⚠</span> Partial, resets often</td>
+          <td><span class="check">✓</span> Yes</td>
+        </tr>
+        <tr>
+          <td>Zero Setup (No Docker / CLI)</td>
+          <td class="hl"><span class="check">✓</span> Fully managed</td>
+          <td><span class="check">✓</span> Public cloud</td>
+          <td><span class="cross">✗</span> Requires technical setup</td>
+        </tr>
+        <tr>
+          <td>WhatsApp & Telegram Built-in</td>
+          <td class="hl"><span class="check">✓</span> Native</td>
+          <td><span class="cross">✗</span> Not available</td>
+          <td><span class="partial">⚠</span> Manual bot token</td>
+        </tr>
+        <tr>
+          <td>PDF / Slides / Mindmaps</td>
+          <td class="hl"><span class="check">✓</span> From chat</td>
+          <td><span class="cross">✗</span> Text output only</td>
+          <td><span class="cross">✗</span> Requires custom code</td>
+        </tr>
+        <tr>
+          <td>Automated Daily Schedules</td>
+          <td class="hl"><span class="check">✓</span> Built-in cron jobs</td>
+          <td><span class="cross">✗</span> Manual only</td>
+          <td><span class="check">✓</span> Yes</td>
+        </tr>
+        <tr>
+          <td>100% Private — Data Not Used for Training</td>
+          <td class="hl"><span class="check">✓</span> Dedicated node</td>
+          <td><span class="cross">✗</span> Used for training</td>
+          <td><span class="check">✓</span> Local (user-managed)</td>
+        </tr>
+        <tr>
+          <td>One-Click Addon Ecosystem (30+)</td>
+          <td class="hl"><span class="check">✓</span> Yes</td>
+          <td><span class="cross">✗</span> No</td>
+          <td><span class="cross">✗</span> No</td>
+        </tr>
+        <tr>
+          <td>Consumer-Friendly (Non-Technical)</td>
+          <td class="hl"><span class="check">✓</span> Zero friction</td>
+          <td><span class="check">✓</span> Yes</td>
+          <td><span class="cross">✗</span> Technical users only</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- REVENUE -->
+<section id="revenue" class="revenue-section reveal">
+  <p class="section-label" style="margin-bottom:12px;">Revenue Model</p>
+  <p class="section-subtitle" style="margin-bottom:24px; color: var(--muted); font-size: 14px;">Multiple pricing tiers available to suit every user.</p>
+  <h2 class="section-title">SaaS.<br><em>Recurring. Scalable.</em></h2>
+  <div class="revenue-grid">
+    <div>
+      <div class="plan-card" style="margin-bottom:24px;">
+        <div class="plan-name">Monthly</div>
+        <div class="plan-price">$29<span class="plan-period">/month</span></div>
+        <ul class="plan-features">
+          <li>Full private AI node</li>
+          <li>Permanent memory engine</li>
+          <li>WhatsApp &amp; Telegram gateways</li>
+          <li>PDF, slides &amp; mindmaps</li>
+          <li>Access to all 30+ addons</li>
+          <li>Automated daily schedules</li>
+            <li>10,000 AI credit</li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="revenue-note">
+      <div class="revenue-note-title">Unit Economics</div>
+      <div class="revenue-metric"><span>Target Monthly ARPU</span><span class="val">~$24</span></div>
+      <div class="revenue-metric"><span>Estimated Gross Margin</span><span class="val">~72%</span></div>
+      <div class="revenue-metric"><span>Projected CAC (Year 1)</span><span class="val">~$18</span></div>
+      <div class="revenue-metric"><span>Estimated LTV</span><span class="val">~$288</span></div>
+      <div class="revenue-metric"><span>LTV:CAC Ratio</span><span class="val">~16:1</span></div>
+      <div class="revenue-metric"><span>Break-even users (seed)</span><span class="val">~700</span></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:24px;line-height:1.7;">Projections are indicative estimates based on comparable SaaS benchmarks. Actual figures subject to market validation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TRACTION -->
+<section id="traction" class="traction-section reveal">
+  <p class="section-label">Traction</p>
+  <h2 class="section-title" style="max-width:500px;margin:0 auto 16px;">Early signal.<br><em>Strong intent.</em></h2>
+  <p style="font-size:15px;color:var(--muted);max-width:440px;margin:0 auto;">Thoryn is pre-launch with an MVP live and a growing waitlist of paying-intent users, all acquired organically.</p>
+  <div class="traction-grid">
+    <div class="traction-card">
+      <span class="traction-num">60+</span>
+      <div class="traction-label">Pre-registered users<br>waiting for launch</div>
+    </div>
+    <div class="traction-card">
+      <span class="traction-num">100%</span>
+      <div class="traction-label">Organic acquisition<br>zero paid marketing</div>
+    </div>
+    <div class="traction-card">
+      <span class="traction-num">MVP</span>
+      <div class="traction-label">Live product with<br>core features built</div>
+    </div>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin-top:40px;font-style:italic;">Founder License holders receive a lifetime discount locked in at signup.</p>
+</section>
+
+<!-- ROADMAP -->
+<section class="roadmap-section reveal">
+  <div class="roadmap-header">
+    <div>
+      <p class="section-label">Roadmap</p>
+      <h2 class="section-title">Where we're<br><em>going.</em></h2>
+    </div>
+    <div class="roadmap-header-right">
+      Four focused phases from seed close to global scale — each building on the last.
+    </div>
+  </div>
+  <div class="roadmap-track">
+    <div class="roadmap-item active">
+      <div class="roadmap-card">
+        <div class="roadmap-q">Now · Q2 2026</div>
+        <div class="roadmap-title">Seed Round & MVP Hardening</div>
+        <p class="roadmap-desc">Close €200K seed. Harden core AI node infrastructure, memory engine, and WhatsApp/Telegram gateways. Onboard first 60+ pre-registered users to beta.</p>
+        <div class="roadmap-status now">In Progress</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-card">
+        <div class="roadmap-q">Q3 2026</div>
+        <div class="roadmap-title">Public Launch & Addon Store</div>
+        <p class="roadmap-desc">Launch thoryn.ai to the public with full Founder License offering. Ship full 30+ addon ecosystem. Begin performance marketing in English-speaking markets.</p>
+        <div class="roadmap-status soon">Upcoming</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-card">
+        <div class="roadmap-q">Q4 2026</div>
+        <div class="roadmap-title">Scale & Partnerships</div>
+        <p class="roadmap-desc">Target 2,000+ paying subscribers. Explore B2B white-label opportunities (SMEs, agencies). Expand addon store to 50+ modules. Begin Series A preparation.</p>
+        <div class="roadmap-status soon">Planned</div>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-card">
+        <div class="roadmap-q">2027</div>
+        <div class="roadmap-title">Global Expansion</div>
+        <p class="roadmap-desc">Enter MENA and Southeast Asian markets. Localised assistant experiences. Marketplace model allowing third-party addon developers.</p>
+        <div class="roadmap-status soon">Planned</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDER -->
+<section id="team" class="founder-section reveal">
+  <div class="founder-header">
+    <div>
+      <p class="section-label">The Team</p>
+      <h2 class="section-title">Built by a<br><em>founder-operator.</em></h2>
+    </div>
+    <p style="font-size:13px;color:var(--muted);max-width:260px;text-align:right;line-height:1.7;">Technical depth meets commercial drive — shipped across AI, web, and client products.</p>
+  </div>
+  <div class="founder-layout">
+    <div class="founder-left">
+      <div>
+        <div class="founder-avatar">
+          <img src="tahmid.jpeg" alt="Tahmid Hasan">
+        </div>
+        <div class="founder-name">Tahmid Hasan</div>
+        <div class="founder-title">Founder & CEO · Thoryn AI</div>
+      </div>
+      <div class="founder-location">Dhaka, Bangladesh</div>
+    </div>
+    <div class="founder-right">
+      <div class="founder-stats-row">
+        <div class="founder-stat">
+          <div class="founder-stat-num">3×</div>
+          <div class="founder-stat-label">Concurrent ventures built & led</div>
+        </div>
+        <div class="founder-stat">
+          <div class="founder-stat-num">AI</div>
+          <div class="founder-stat-label">Agents, WhatsApp API & automation specialist</div>
+        </div>
+        <div class="founder-stat">
+          <div class="founder-stat-num">∞</div>
+          <div class="founder-stat-label">Full-stack products shipped end-to-end</div>
+        </div>
+      </div>
+      <div class="founder-bio-block">
+        <div>
+          <p class="founder-bio">
+            Tahmid is a multifaceted builder based in Dhaka, Bangladesh — Managing Director of ElevateSphere Initiatives, CEO of Retain (an AI customer retention agency), and a hands-on AI automation developer. He has shipped full-stack web products, AI integration pipelines, and client-facing platforms across multiple industries. He brings deep technical fluency in AI agents, WhatsApp Business API, and product design alongside strong commercial instincts honed through event organisation and hackathon mentoring.
+          </p>
+          <div class="founder-tags">
+            <span class="founder-tag">AI Agents</span>
+            <span class="founder-tag">WhatsApp API</span>
+            <span class="founder-tag">Full-Stack</span>
+            <span class="founder-tag">CRM & Retention</span>
+            <span class="founder-tag">Hackathon Mentor</span>
+            <span class="founder-tag">Event Organiser</span>
+          </div>
+        </div>
+        <a href="https://portfolio.tasinmid.com" target="_blank" class="founder-link">
+          View portfolio → portfolio.tasinmid.com
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE ASK -->
+<section id="ask" class="ask-section reveal">
+  <p class="section-label">The Ask</p>
+  <h2 class="section-title" style="max-width:500px;margin:0 auto;">Raising our<br><em>seed round.</em></h2>
+  <div class="ask-amount">€200,000</div>
+  <p style="font-size:15px;color:var(--muted);max-width:440px;margin:0 auto;">Seed capital to complete product development and ignite growth.</p>
+  <div class="ask-breakdown">
+    <div class="ask-row">
+      <div class="ask-item">Product development & infrastructure</div>
+      <div class="ask-pct">50% · €100K</div>
+    </div>
+    <div class="ask-row">
+      <div class="ask-item">Marketing & user acquisition</div>
+      <div class="ask-pct">30% · €60K</div>
+    </div>
+    <div class="ask-row">
+      <div class="ask-item">Operations & legal</div>
+      <div class="ask-pct">12% · €24K</div>
+    </div>
+    <div class="ask-row">
+      <div class="ask-item">Reserve & contingency</div>
+      <div class="ask-pct">8% · €16K</div>
+    </div>
+  </div>
+  <div style="margin-top:56px;">
+    <a href="https://portfolio.tasinmid.com" target="_blank" class="btn-primary" style="font-size:15px;padding:16px 40px;">Connect with the Founder →</a>
+  </div>
+  <p style="font-size:12px;color:var(--muted);margin-top:20px;font-family:'Space Mono',monospace;letter-spacing:0.05em;">THORYN.AI · SEED · JUNE 2026</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">
+      <span class="logo-dot"></span>
+      Thoryn
+    </div>
+    <div class="footer-tag">Your AI. Your node. Your data.</div>
+  </div>
+  <div class="footer-right">
+    <div class="footer-contact">
+      Founder: <a href="https://portfolio.tasinmid.com" target="_blank">portfolio.tasinmid.com</a>
+    </div>
+    <div class="footer-note">© 2026 THORYN AI · SEED DECK · CONFIDENTIAL</div>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animate() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animate);
+  })();
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => obs.observe(el));
+
+  // COUNTER ANIMATION
+  function animateCounter(el, target, prefix='', suffix='') {
+    let start = 0; const dur = 1800;
+    const step = ts => {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / dur, 1);
+      const val = Math.floor(p * target);
+      el.textContent = prefix + val + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const statObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const nums = e.target.querySelectorAll('.stat-num, .traction-num');
+        // skip — just let them display as-is for text values
+        statObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.hero-stats, .traction-grid').forEach(el => statObs.observe(el));
+</script>
+</body>
+</html>
